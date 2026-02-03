@@ -2,6 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+
+  <!-- ✅ IMPORTANT FOR iPHONE & RESPONSIVENESS -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
   <title>For Nunu ❤️</title>
 
   <style>
@@ -15,6 +19,12 @@
       justify-content: center;
       overflow: hidden;
       position: relative;
+
+      /* ✅ iPhone safe area (Dynamic Island / notch) */
+      padding: env(safe-area-inset-top)
+               env(safe-area-inset-right)
+               env(safe-area-inset-bottom)
+               env(safe-area-inset-left);
     }
 
     .card {
@@ -52,6 +62,7 @@
       display: flex;
       justify-content: center;
       gap: 20px;
+      flex-wrap: wrap;
     }
 
     button {
@@ -88,7 +99,13 @@
       user-select: none;
     }
 
-    iframe { margin-top: 20px; border-radius: 12px; width: 100%; height: 80px; border: none; }
+    iframe {
+      margin-top: 20px;
+      border-radius: 12px;
+      width: 100%;
+      height: 80px;
+      border: none;
+    }
 
     .roses {
       position: absolute;
@@ -105,7 +122,7 @@
       100% { transform: translateY(0); }
     }
 
-    /* Confetti container */
+    /* Confetti canvas */
     #confetti-canvas {
       position: fixed;
       top: 0;
@@ -116,18 +133,45 @@
       z-index: 100;
     }
 
+    /* ✅ MOBILE / iPHONE OPTIMIZATION */
     @media (max-width: 480px) {
-      .card { padding: 20px; }
-      button { min-width: 80px; font-size: 16px; padding: 10px 24px; }
-      .result img { max-height: 150px; }
-      .roses { font-size: 24px; }
+      .card {
+        padding: 28px;
+        max-width: 92vw;
+        border-radius: 24px;
+        transform: scale(1.03);
+      }
+
+      h1 {
+        font-size: 2rem;
+      }
+
+      p {
+        font-size: 1.2rem;
+      }
+
+      button {
+        min-width: 120px;
+        font-size: 18px;
+        padding: 14px 34px;
+      }
+
+      .result img {
+        max-height: 200px;
+      }
+
+      .roses {
+        font-size: 26px;
+      }
     }
   </style>
 </head>
+
 <body>
+
   <!-- QUESTION CARD -->
   <div class="card" id="card">
-    <h1>Will you be my Valentine? 🌹</h1>
+    <h1>Nihad, <br/> Will you be my Valentine? 🌹</h1> 
     <div class="buttons">
       <button id="yesBtn">Yes ❤️</button>
       <button id="noBtn">No 💔</button>
@@ -136,11 +180,10 @@
 
   <!-- RESULT CARD -->
   <div class="card hidden result" id="result">
-    <h1>My forever Valentine 💕</h1>
-    <p>You make my world softer, warmer, and happier.<br />I choose you. Always.</p>
+    <h1>Yaay!! My Forever Valentine💕</h1>
+    <p>You make my world softer, warmer, and happier.<br />I Love You ❤️</p>
     <img src="SuNih.JPG" alt="Love" draggable="false" />
-    <p>Happy Valentine’s Day, My Love🌹</p>
-    <!--  <p>I love you to the moon and back🌹</p> -->
+    <p>I choose you. Always🌹</p>
   </div>
 
   <!-- Floating Roses -->
@@ -149,7 +192,7 @@
   <div class="roses" style="bottom: 15%; left: 20%;">🌹</div>
   <div class="roses" style="bottom: 25%; right: 25%;">🌹</div>
 
-  <!-- Confetti canvas -->
+  <!-- Confetti -->
   <canvas id="confetti-canvas"></canvas>
 
   <!-- Audio -->
@@ -164,7 +207,6 @@
     const confettiCanvas = document.getElementById("confetti-canvas");
     const confettiCtx = confettiCanvas.getContext('2d');
 
-    // Resize canvas to full screen
     confettiCanvas.width = window.innerWidth;
     confettiCanvas.height = window.innerHeight;
     window.addEventListener('resize', () => {
@@ -172,7 +214,6 @@
       confettiCanvas.height = window.innerHeight;
     });
 
-    // Confetti particles
     const confettiParticles = [];
     function createConfetti() {
       for (let i = 0; i < 150; i++) {
@@ -203,7 +244,6 @@
         confettiCtx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 4);
         confettiCtx.stroke();
 
-        // reset confetti when off screen
         if (p.y > confettiCanvas.height) {
           confettiParticles[index] = {
             x: Math.random() * confettiCanvas.width,
@@ -225,13 +265,13 @@
       drawConfetti();
     }
 
-    // No button logic (floating)
     function getRandomPosition(buttonWidth, buttonHeight) {
       const padding = 10;
       const yesRect = yesBtn.getBoundingClientRect();
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       let x, y, attempts = 0;
+
       do {
         x = Math.random() * (vw - buttonWidth - padding * 2) + padding;
         y = Math.random() * (vh - buttonHeight - padding * 2) + padding;
@@ -243,6 +283,7 @@
         attempts++;
         if (!overlap || attempts > 100) break;
       } while (true);
+
       return { x, y };
     }
 
@@ -264,18 +305,12 @@
     noBtn.addEventListener("touchstart", e => { e.preventDefault(); startFloatingNoBtn(); moveNoButton(); });
     noBtn.addEventListener("click", e => { e.preventDefault(); moveNoButton(); });
 
-    // Yes button click
     yesBtn.addEventListener("click", () => {
       card.classList.add("hidden");
       result.classList.remove("hidden");
-
-      // Play audio
       audio.currentTime = 0;
       audio.play();
-
-      // Start confetti
       startConfetti();
-
       history.pushState({ valentine: true }, "Valentine", "#result");
     });
 
@@ -284,5 +319,6 @@
       card.classList.remove("hidden");
     });
   </script>
+
 </body>
 </html>
